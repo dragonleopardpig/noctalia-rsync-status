@@ -1,6 +1,7 @@
 -- Test local/rsync-status entries (service, bar, panel) under Luau with host stand-ins.
 
 local sharedState = {}
+local barLogo, shownLogo = "", nil
 local stateWatchers = {}
 local barGlyphs, barColors, barTooltips, toggledPanels = {}, {}, {}, {}
 local panelTrees, panelClosed, launchedCommands = {}, 0, {}
@@ -11,7 +12,11 @@ local nextRunResult = {
 }
 
 barWidget = {
-  setGlyph = function(g) table.insert(barGlyphs, g) end,
+  setGlyph = function(g)
+    shownLogo = nil
+    table.insert(barGlyphs, g)
+  end,
+  setImage = function(path) shownLogo = path end,
   setGlyphColor = function(c) table.insert(barColors, c) end,
   setTooltip = function(t) table.insert(barTooltips, t) end,
 }
@@ -45,6 +50,7 @@ local commonModule = (function()
 end)()
 
 noctalia = {
+  getConfig = function() return barLogo end,
   commandExists = function(name) return name == "noctalia-rsync-status" end,
   expandPath = function(p) return p end,
   fileExists = function() return true end,
@@ -153,7 +159,12 @@ elseif TEST_ENTRY == "bar" then
   assert(barColors[#barColors] == "", "an idle icon keeps its own colour, got " .. tostring(barColors[#barColors]))
   onClick()
   assert(toggledPanels[#toggledPanels] == "local/rsync-status:panel", "onClick did not toggle panel")
+  barLogo = "/test/bar-logo.png"
+  onConfigChanged()
+  assert(shownLogo == barLogo, "configured logo should replace the idle glyph")
+
   noctalia.state.set("snapshot", noctalia.json.decode('{"state":"syncing"}'))
+  assert(shownLogo == nil, "activity should restore the status glyph")
   assert(barGlyphs[#barGlyphs] == "refresh", "expected refresh while syncing")
   assert(barColors[#barColors] == "", "a syncing icon keeps its own colour")
   noctalia.state.set("snapshot", noctalia.json.decode('{"state":"error"}'))

@@ -9,6 +9,13 @@ tags = ["sync", "backup", "rsync", "bar", "panel"]
 icon = "arrows-transfer-up"
 description = "Top bar rsync status indicator with graphical target/exclude editor and quick Rclone Control launch."
 
+[[setting]]
+key = "bar_logo"
+type = "file"
+label_key = "settings.bar_logo.label"
+description_key = "settings.bar_logo.description"
+default = ""
+
 [[service]]
 id = "service"
 entry = "service.luau"
